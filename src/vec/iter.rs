@@ -390,17 +390,18 @@ where
 		}
 
 		let bv = &mut *self.source;
-		let tail_len = self.tail.len();
-
-		let full_len = additional + tail_len;
-		bv.reserve(full_len);
-		let new_tail_start = additional + self.tail.start;
-		let orig_tail = mem::replace(
-			&mut self.tail,
-			new_tail_start .. new_tail_start + tail_len,
-		);
+		//  The iterator's size hint is untrusted. Check the entire range
+		//  before reserving storage or publishing a new tail.
+		let new_end = self
+			.tail
+			.end
+			.checked_add(additional)
+			.expect("bit-vector capacity exceeded");
 		let len = bv.len();
-		bv.set_len_unchecked(full_len);
+		bv.reserve(new_end - len);
+		let new_tail_start = self.tail.start + additional;
+		let orig_tail = mem::replace(&mut self.tail, new_tail_start .. new_end);
+		bv.set_len_unchecked(new_end);
 		bv.copy_within_unchecked(orig_tail, new_tail_start);
 		bv.set_len_unchecked(len);
 	}
@@ -529,7 +530,11 @@ where
 		let old_len = bv.len();
 		unsafe {
 			bv.set_len_unchecked(tail.end);
-			bv.copy_within_unchecked(tail, old_len);
+			//  A full drain gap (including a failed reservation during
+			//  splice) already has the tail in its final position.
+			if old_len != tail.start {
+				bv.copy_within_unchecked(tail, old_len);
+			}
 			bv.set_len_unchecked(old_len + tail_len);
 		}
 	}
