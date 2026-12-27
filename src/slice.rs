@@ -854,9 +854,8 @@ where
 	/// [`.swap()`]: Self::swap
 	#[inline]
 	pub unsafe fn swap_unchecked(&mut self, a: usize, b: usize) {
-		let a = self.as_mut_bitptr().add(a);
-		let b = self.as_mut_bitptr().add(b);
-		bv_ptr::swap(a, b);
+		let base = self.as_mut_bitptr();
+		bv_ptr::swap(base.add(a), base.add(b));
 	}
 
 	/// Splits a bit-slice at an index, without bounds checking.

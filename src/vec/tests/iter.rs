@@ -39,3 +39,11 @@ fn splice() {
 	drop(bv.splice(2 .. 2, Some(true)));
 	assert_eq!(bv, bits![0, 1, 1, 0, 0, 1]);
 }
+
+#[test]
+#[should_panic(expected = "bit-vector capacity exceeded")]
+fn splice_checks_tail_end() {
+	let mut bv = bitvec![1, 0, 1];
+	let replacement = core::iter::repeat(false).take(usize::MAX);
+	drop(bv.splice(1 .. 1, replacement));
+}

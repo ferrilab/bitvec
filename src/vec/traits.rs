@@ -389,14 +389,14 @@ where
 
 unsafe impl<T, O> Send for BitVec<T, O>
 where
-	T: BitStore,
+	T: BitStore + Send,
 	O: BitOrder,
 {
 }
 
 unsafe impl<T, O> Sync for BitVec<T, O>
 where
-	T: BitStore,
+	T: BitStore + Sync,
 	O: BitOrder,
 {
 }

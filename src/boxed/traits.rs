@@ -371,14 +371,14 @@ where
 
 unsafe impl<T, O> Send for BitBox<T, O>
 where
-	T: BitStore,
+	T: BitStore + Send,
 	O: BitOrder,
 {
 }
 
 unsafe impl<T, O> Sync for BitBox<T, O>
 where
-	T: BitStore,
+	T: BitStore + Sync,
 	O: BitOrder,
 {
 }

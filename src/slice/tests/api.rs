@@ -137,3 +137,12 @@ fn inspectors() {
 	assert!(bits.ends_with(bits![1, 0, 1]));
 	assert!(!bits.ends_with(bits![0, 0, 1]));
 }
+
+#[test]
+fn swap_across_storage_elements() {
+	let mut data = [1u8, 0];
+	let bits = data.view_bits_mut::<Lsb0>();
+	bits.swap(0, 8);
+	bits.swap(8, 8);
+	assert_eq!(data, [0, 1]);
+}

@@ -95,3 +95,17 @@ fn bitvec_order() {
 	assert!(k_slice < r);
 	assert!(r > k_slice);
 }
+
+#[test]
+fn repeat_initializes_storage_before_use() {
+	use core::cell::Cell;
+
+	for len in [0, 1, 7, 8, 9, 16, 17] {
+		for bit in [false, true] {
+			let bv = BitVec::<Cell<u8>>::repeat(bit, len);
+			assert_eq!(bv.len(), len);
+			let byte = if bit { u8::MAX } else { 0 };
+			assert!(bv.as_raw_slice().iter().all(|elem| elem.get() == byte));
+		}
+	}
+}
