@@ -285,6 +285,17 @@ mod tests {
 		assert_impl_all!(BitSlice<u64, LocalBits>: Send, Sync);
 	}
 
+	#[cfg(feature = "alloc")]
+	#[test]
+	fn owned_storage_thread_safety() {
+		assert_impl_all!(BitVec<u8>: Send, Sync);
+		assert_impl_all!(BitBox<u8>: Send, Sync);
+		assert_impl_all!(BitVec<Cell<u8>>: Send);
+		assert_impl_all!(BitBox<Cell<u8>>: Send);
+		assert_not_impl_any!(BitVec<Cell<u8>>: Sync);
+		assert_not_impl_any!(BitBox<Cell<u8>>: Sync);
+	}
+
 	#[test]
 	fn cell_unsend_unsync() {
 		assert_not_impl_any!(BitSlice<Cell<u8>, LocalBits>: Send, Sync);
