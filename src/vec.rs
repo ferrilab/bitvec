@@ -87,11 +87,14 @@ where
 	#[inline]
 	pub fn repeat(bit: bool, len: usize) -> Self {
 		let mut out = Self::with_capacity(len);
-		unsafe {
-			out.set_len(len);
-			out.as_raw_mut_slice().fill_with(|| {
+		out.with_vec(|vec| {
+			vec.resize_with(crate::mem::elts::<T>(len), || {
 				BitStore::new(if bit { !<T::Mem>::ZERO } else { <T::Mem>::ZERO })
 			});
+		});
+		//  All elements covering the requested bits are now initialized.
+		unsafe {
+			out.set_len(len);
 		}
 		out
 	}
